@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 2026-11-28 - Diseño de la pantalla de acceso WiFi
+
+- Publicado el login del perfil activo del MikroTik. Conserva CHAP, el ingreso por código y la prueba gratis.
+- Aviso obligatorio al pie, Copiar WhatsApp con confirmación y número visible, y precios y soporte en una sección desplegable.
+- Verificación: ocho escenarios simulados, sintaxis JavaScript y relectura exacta del archivo publicado. Queda pendiente probar en un iPhone y un Android conectados al WiFi.
+- Respaldo conservado en /root/sdetecno/backups/portal_login_20261128_112544_018263/login.html.original. Copia de solo lectura en implementacion/portal_login_20261128_112544_018263/login.html.original.
+- La reconexión autónoma requiere implementar y probar la autorización del dispositivo.
+
 ## 2026-11-26 - SDeTecno: lectura correcta de respuestas y cortesia sin cargo
 
 - `scripts/sdetecno/decidir_respuesta.js`: el nodo reconoce `content.parts`, ademas de `candidates`, `text` y `output`; ignora partes de razonamiento y valida JSON y acciones permitidas.
