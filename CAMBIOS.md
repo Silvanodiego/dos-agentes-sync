@@ -572,3 +572,13 @@ y [comprobaciones del editor](https://playwright.dev/python/docs/actionability).
 - Se completaron 24 fichas vigentes del plan de un mes y se actualizó un nombre con el de la agenda. Una ficha ya coincidía.
 - Se verificaron 26 fichas de 22 teléfonos en la API del panel después de recargar el servicio. Se conservó un respaldo privado previo al cambio.
 - Quedaron siete teléfonos sin nombre de persona confirmado y un abono sin teléfono identificado.
+
+### 2026-11-28 - Orquestador-obrero, pool de cuentas y cola Gemini
+- Respaldos previos exactos de bridge_server.py, antigravity_mcp.mjs, chat_fijo_gemini.py y AGENTS.md en config_backups con sufijo 20261128.
+- bridge_server.py: pool thread-safe por préstamo y round-robin, cooldown de 120 s por fallo transitorio, espera acotada y liberación en finally; cuenta real en JSON/cabecera y registros sin credenciales. El upstream permite seleccionar la cuenta por pedido y mantiene tokens por cuenta, sin cambio global compartido.
+- antigravity_mcp.mjs: antigravity_ask con timeout HTTP de 130 s; nueva antigravity_work con lectura acotada, validación de rutas/JSON, detección de edición concurrente, respaldos en logs/work_backups y escritura atómica UTF-8 sin BOM. Salida compacta con call_id y auditoría de proyecto/cuenta/error.
+- gemini_ask: cola entre procesos por creación exclusiva de gemini_cdp.lock, espera hasta 240 s y recuperación de lock principal huérfano o vencido; presupuesto total de ejecución de 200 s.
+- chat_fijo_gemini.py: espera controlada de generación anterior antes de limpiar borrador/enviar; reutiliza pestaña sin añadir activación de ventana.
+- Reemplazado únicamente el bloque inicial de reglas en las dos copias del repo y copiado al AGENTS.md global; reglas restantes conservadas.
+- Pruebas con mocks y dos procesos Node: pool concurrente/cooldown, trabajo con respaldos, cola/huérfanos, auditoría y espera/limpieza de borrador. Servicio 8765 reiniciado y responde versión 4.
+- La nueva herramienta MCP se anuncia al cargar de nuevo el servidor MCP; no se invocaron modelos durante este cambio (sin puente). piloto_gemini.py y scripts/sdetecno/ quedan fuera del cambio.

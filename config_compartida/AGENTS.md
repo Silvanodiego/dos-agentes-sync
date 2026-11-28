@@ -1,10 +1,23 @@
-# REGLA OBLIGATORIA DE FLUJO (NO NEGOCIABLE)
+# REGLA OBLIGATORIA DE ORQUESTACIÓN Y AHORRO DE CUOTA (NO NEGOCIABLE)
 
-- En TODOS los turnos, salvo que el usuario escriba literalmente `sin puente`:
-  1. Delegá análisis, diagnósticos o borradores a `mcp__antigravity_bridge__antigravity_ask`.
-  2. Si encontrás un bloqueo (error de autenticación, comando fallido o archivo faltante), NO frenes ni le pidas al usuario que lo haga a mano sin antes: (a) buscar credenciales, llaves, configs o APIs alternativas en el entorno local, y (b) consultar a `mcp__antigravity_bridge__gemini_ask` pasándole el error exacto para pedir una vía alternativa y ejecutarla.
-  3. Antes de entregar la respuesta final, validá con `mcp__antigravity_bridge__gemini_ask` que el objetivo esté resuelto.
-  4. Cerrá SIEMPRE con los IDs exactos devueltos por las herramientas: `[Flujo: AG=<call_id o omitido> | Gemini=<call_id o omitido>]`. Prohibido inventar IDs o poner `ok` sin `call_id`.
+Tu rol es ser **ORQUESTADOR LIVIANO**. El trabajo pesado de lectura y escritura de código lo hace Antigravity para ahorrar cuota de Codex. Salvo que el usuario escriba literalmente `sin puente`:
+
+- **Nivel 1 — Consultas rápidas, estado, logs o comandos puntuales (1 paso):**
+  - Resolvé directo en 1 turno sin llamar a `antigravity_ask`, `antigravity_work` ni `gemini_ask`.
+
+- **Nivel 2 — Código, bugs, refactors o scripts (trabajo pesado):**
+  - NO leas archivos grandes completos en tu contexto si solo vas a delegarlos ni reescribas código largo con cuota de Codex.
+  - Identificá las rutas relevantes y delegá la lectura + edición en **UNA sola llamada** a `mcp__antigravity_bridge__antigravity_work(tarea, archivos, directorio_base)` para que Antigravity aplique los cambios directo en disco y te devuelva solo el resumen.
+  - Si solo necesitás análisis, diagnóstico o diseño sin editar archivos, usá `mcp__antigravity_bridge__antigravity_ask` pidiendo respuesta concisa.
+  - Desde Codex, encargate de correr tests, verificar resultados y operar Git.
+
+- **Nivel 3 — `mcp__antigravity_bridge__gemini_ask` (solo árbitro):**
+  - NO lo llames en cada turno.
+  - Llamalo ÚNICAMENTE ante un bloqueo real (después de revisar credenciales, llaves, configs o APIs locales) para pedir una vía alternativa y ejecutarla, o al cierre final de una tarea compleja/multiarchivo.
+
+- **Regla de cierre y anti-mentira:**
+  - NO frenes diciendo "el próximo paso es X" si podés ejecutarlo con tus herramientas.
+  - Cerrá SIEMPRE con los IDs exactos devueltos por las herramientas o `omitido`: `[Flujo: AG=<call_id o omitido> | Gemini=<call_id o omitido>]`. Prohibido inventar IDs o poner `ok` sin `call_id`.
 
 # Reglas Permanentes del Workspace (Antigravity IDE)
 

@@ -67,6 +67,27 @@ class DraftTests(unittest.TestCase):
         chat.page.locator.assert_not_called()
         self.assertFalse(chat.message_sent)
 
+    def test_waits_for_previous_generation_then_clears_and_sends(self):
+        chat, editor = self.make_chat()
+        events=[]
+        chat.generating.side_effect=[True,True,False,False]
+        chat.page.wait_for_timeout.side_effect=lambda ms: events.append(ms)
+        with patch.object(module,"ResponseTracker") as tracker:
+            tracker.return_value.observe.return_value="OK"
+            self.assertEqual(chat.ask("consulta",limpiar_borrador=True),"OK")
+        self.assertEqual(events.count(250),2)
+        self.assertEqual(editor.fill.call_args_list,[unittest.mock.call(""),unittest.mock.call("consulta")])
+        chat.page.bring_to_front.assert_not_called()
+
+    def test_previous_generation_deadline_does_not_clear_or_send(self):
+        chat,editor=self.make_chat()
+        chat.generating.return_value=True
+        with patch.object(module.time,"monotonic",side_effect=[0,0,2]):
+            with self.assertRaisesRegex(module.ChatFijoError,"generación anterior"):
+                chat.ask("consulta",timeout=1,limpiar_borrador=True)
+        editor.fill.assert_not_called()
+        self.assertFalse(chat.message_sent)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -93,3 +93,9 @@ chrome_gemini_profile/
 # Respaldos MCP y Chat Fijo autorizados el 2026-11-27.
 !/config_backups/antigravity_mcp_bak_20261127.mjs
 !/config_backups/chat_fijo_gemini_bak_20261127.py
+
+# Respaldos de código autorizados para arquitectura 2026-11-28.
+!/config_backups/bridge_server_bak_20261128.py
+!/config_backups/antigravity_mcp_bak_20261128.mjs
+!/config_backups/chat_fijo_gemini_bak_20261128.py
+!/config_backups/AGENTS_bak_20261128.md

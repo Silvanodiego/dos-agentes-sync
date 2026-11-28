@@ -341,11 +341,16 @@ class GeminiChat:
         except PlaywrightTimeout:
             # Gemini mantiene conexiones: exigir además editor y ausencia de STOP.
             self.model_note = "networkidle agotó 5 s; se validó el editor y la generación"
+        self.wait_idle()
         self.ready_editor()
-        deadline = time.monotonic() + 15
+
+    def wait_idle(self):
+        """Wait without stealing focus or cancelling the preceding user's generation."""
+        deadline = getattr(self, "request_deadline", time.monotonic() + 180)
         while self.generating():
+            self.ensure_target()
             if time.monotonic() >= deadline:
-                raise ChatFijoError("Gemini sigue generando; no se envió ni se canceló ninguna consulta.")
+                raise ChatFijoError("Tiempo agotado esperando la generación anterior; no se limpió ni se envió el mensaje.")
             self.page.wait_for_timeout(250)
 
     def select_best_model(self):
@@ -394,6 +399,7 @@ class GeminiChat:
         if not prompt.strip():
             raise ChatFijoError("El mensaje no puede estar vacío.")
         self.message_sent = False
+        self.request_deadline = time.monotonic() + timeout
         if self.page is None:
             self.prepare()
         else:
@@ -401,9 +407,8 @@ class GeminiChat:
         self.select_best_model()
         self.ready_editor()
         self.page.wait_for_timeout(2000)
+        self.wait_idle()
         editor = self.ready_editor()
-        if self.generating():
-            raise ChatFijoError("El chat empezó otra generación durante la estabilización; no se envió el mensaje.")
         draft = editor.inner_text() if editor.get_attribute("contenteditable") else editor.input_value()
         if draft.strip():
             if not limpiar_borrador:
@@ -412,11 +417,15 @@ class GeminiChat:
             remaining = editor.inner_text() if editor.get_attribute("contenteditable") else editor.input_value()
             if remaining.strip():
                 raise ChatFijoError("No se pudo limpiar el borrador del editor; no se envió el mensaje.")
+        if time.monotonic() >= self.request_deadline:
+            raise ChatFijoError("Tiempo agotado antes del envío de Gemini.")
         tracker = ResponseTracker(self.page.evaluate(SNAPSHOT_JS))
         editor.fill(prompt)
         self.message_sent = True  # Incluso si el clic falla, nunca repetir automáticamente.
         self.page.locator(SEND).first.click(timeout=10000)
-        deadline = time.monotonic() + timeout
+        deadline = self.request_deadline
+        if time.monotonic() >= deadline:
+            raise ChatFijoError("Tiempo agotado antes del envío de Gemini.")
         while time.monotonic() < deadline:
             self.ensure_target()
             # Guardar el ID apenas aparece evita perder el chat si la respuesta tarda.

@@ -44,7 +44,7 @@ test('archivo real de auditoria, sin prompts ni respuestas, retencion 500 y escr
       const id=result.content.at(-1).text.match(/\[MCP_CALL_ID: (.+)\]/)[1];
       assert.equal(lines.filter(line=>line.includes(`call_id=${id}`)).length,1);
     }
-    assert.match(lines.at(-1), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} [+-]\d{2}:\d{2} herramienta=gemini_ask call_id=GEM-\d{6}-[0-9A-F]{4} estado=OK duracion_ms=\d+$/);
+    assert.match(lines.at(-1), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} [+-]\d{2}:\d{2} herramienta=gemini_ask call_id=GEM-\d{6}-[0-9A-F]{4} estado=OK duracion_ms=\d+ proyecto=.+ cuenta=no_aplica$/);
     assert.ok(!text.includes('PRIVAD'));
   } finally { await rm(dir,{recursive:true,force:true}); }
 });

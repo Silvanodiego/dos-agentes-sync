@@ -20,7 +20,7 @@ test('respuesta limpia, CLI real, stdin UTF-8 y timeout de 200 segundos', async 
   assert.deepEqual(await geminiAsk('Consulta ñ', run), {content:[{type:'text',text:'CONEXION_OK'}]});
   assert.equal(calls[0][0], String.raw`C:\dos_agentes_local\.venv\Scripts\python.exe`);
   assert.deepEqual(calls[0][1], [String.raw`C:\dos_agentes_local\chat_fijo_gemini.py`, '--project', 'DOS_AGENTES', '--timeout', '180', '--limpiar-borrador']);
-  assert.deepEqual(calls[0][2], {input:'Consulta ñ',timeout:200000});
+  assert.equal(calls[0][2].input, 'Consulta ñ'); assert.ok(calls[0][2].timeout <= 200000 && calls[0][2].timeout > 199000);
 });
 test('fallo CDP ejecuta verificador una vez y reintenta', async () => {
   const { run, calls } = runner([new Error(failure), 'OK', 'Recuperado']);
@@ -28,7 +28,7 @@ test('fallo CDP ejecuta verificador una vez y reintenta', async () => {
   assert.equal(calls.length, 3);
   assert.equal(calls[1][0], 'powershell.exe');
   assert.equal(calls[1][1].at(-1), String.raw`C:\dos_agentes_local\scripts\verificar_flujo_10m.ps1`);
-  assert.equal(calls[1][2].timeout, 90000);
+  assert.ok(calls[1][2].timeout <= 15000);
 });
 test('segundo fallo devuelve error exacto sin otro intento aunque falle verificador', async () => {
   const { run, calls } = runner([new Error(failure), new Error('verificador fallo'), new Error(failure)]);
@@ -60,7 +60,7 @@ test('MCP stdio publica los dos contratos existentes y gemini_ask', async () => 
   try {
     await client.connect(transport);
     const {tools}=await client.listTools();
-    assert.deepEqual(tools.map(t=>t.name).sort(),['antigravity_ask','antigravity_status','gemini_ask']);
+    assert.deepEqual(tools.map(t=>t.name).sort(),['antigravity_ask','antigravity_status','antigravity_work','gemini_ask']);
     const tool=tools.find(t=>t.name==='gemini_ask');
     assert.equal(tool.inputSchema.properties.prompt.type,'string');
     assert.deepEqual(tool.inputSchema.required,['prompt']);
