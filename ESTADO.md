@@ -16,3 +16,7 @@ Proximo paso exacto: recargar el servidor MCP en la proxima sesion para utilizar
 - SSH por clave verificado con la cuenta normal.
 - Agrupados y verificados seis episodios de Avatar en la carpeta indexada, con originales intactos.
 - Pendiente: iniciar escaneo de Peliculas y series desde Jellyfin y verificar seis entradas en el indice.
+
+## SDeTecno WiFi (2026-11-28)
+- Panel verificado: 26 fichas de 22 teléfonos con nombres de agenda. Se actualizaron 25.
+- Pendiente: confirmar siete nombres e identificar el teléfono de un abono.

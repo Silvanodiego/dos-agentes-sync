@@ -559,3 +559,8 @@ y [comprobaciones del editor](https://playwright.dev/python/docs/actionability).
 - SSH por clave verificado con la cuenta normal.
 - Verificados seis episodios de Avatar en el disco de medios. Agrupados bajo Season 01 mediante enlaces relativos, sin modificar los originales.
 - El indice consultado todavia no incluye la serie. Pendiente escanear la biblioteca y verificar seis episodios indexados.
+
+### 2026-11-28 - SDeTecno WiFi: nombres de agenda en fichas mensuales
+- Se completaron 24 fichas vigentes del plan de un mes y se actualizó un nombre con el de la agenda. Una ficha ya coincidía.
+- Se verificaron 26 fichas de 22 teléfonos en la API del panel después de recargar el servicio. Se conservó un respaldo privado previo al cambio.
+- Quedaron siete teléfonos sin nombre de persona confirmado y un abono sin teléfono identificado.
