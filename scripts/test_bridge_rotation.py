@@ -26,7 +26,7 @@ class RotationTests(unittest.TestCase):
         self.assertEqual((code, result["account"], result["response"]), (200, "cuenta2", "OK"))
         self.assertEqual([c.args[0].get_header("X-antigravity-account-id") for c in call.call_args_list], ["account1", "account2"])
         self.assertTrue(all(c.kwargs["timeout"] <= bridge.ATTEMPT_TIMEOUT for c in call.call_args_list))
-        log.assert_any_call(1, "timeout" if isinstance(error, TimeoutError) else "http_" + str(error.code), 2, initial=1)
+        log.assert_any_call(1, "timeout" if isinstance(error, TimeoutError) else "http_" + str(error.code), 2, initial=1, attempt_timeout=bridge.ATTEMPT_TIMEOUT)
 
     def test_429_rotates_to_account2(self):
         self.run_rotation(urllib.error.HTTPError("http://local", 429, "quota", {}, None))

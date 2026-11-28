@@ -99,3 +99,8 @@ chrome_gemini_profile/
 !/config_backups/antigravity_mcp_bak_20261128.mjs
 !/config_backups/chat_fijo_gemini_bak_20261128.py
 !/config_backups/AGENTS_bak_20261128.md
+
+# Respaldos de timeouts autorizados 2026-11-28 v2.
+!/config_backups/bridge_server_bak_20261128_v2.py
+!/config_backups/antigravity_mcp_bak_20261128_v2.mjs
+!/config_backups/AGENTS_bak_20261128_v2.md

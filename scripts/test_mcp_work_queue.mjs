@@ -18,6 +18,7 @@ test('work reads UTF-8 on disk, backs up, writes atomically, audits and returns 
   const mock=async(path,body,ms)=>{
     sent=JSON.parse(body.prompt.slice(body.prompt.indexOf('\n')+1));timeout=ms;
     assert.equal(path,'/ask'); assert.equal(body.model,'mock-model');
+    assert.equal(body.attempt_timeout_sec,90); assert.equal(body.total_timeout_sec,220);
     return {account_number:2,model:'mock-model',response:JSON.stringify({resumen:'Cambio mock',archivos:[{ruta:'demo.py',contenido:'print("después ñ")\n'}]})};
   };
   const audit=join(dir,'logs','mcp_calls.log');

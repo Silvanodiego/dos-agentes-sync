@@ -587,3 +587,14 @@ y [comprobaciones del editor](https://playwright.dev/python/docs/actionability).
 - Reemplazado el bloque inicial por la regla de orquestación y destrabe autónomo solicitada: delegación pesada, hasta tres ciclos de Gemini ante bloqueos y firma con IDs verificables.
 - Conservadas íntegramente las reglas permanentes posteriores; sincronizadas las copias local, compartida y global en UTF-8 sin BOM.
 - Cambio limitado a reglas, CAMBIOS.md y ESTADO.md; sin modificaciones de código Python/Node ni scripts/sdetecno/.
+
+
+## 2026-11-28 — Timeouts y cooldown diferenciados (v2)
+
+- Respaldos previos: config_backups/bridge_server_bak_20261128_v2.py, antigravity_mcp_bak_20261128_v2.mjs y AGENTS_bak_20261128_v2.md; excepciones específicas en .gitignore. Config de Codex respaldada solo fuera del repo.
+- bridge_server.py: attempt_timeout_sec configurable 15..120 s (default 45), total_timeout_sec 30..240 s (default 120); valores inválidos vuelven al default. Cooldown por 429 de 120 s y por timeout/5xx de 30 s; logs de rotación incluyen attempt_timeout. API y pool conservados.
+- antigravity_mcp.mjs: ask envía 45/120 s con timeout HTTP 135000 ms; work envía 90/220 s con timeout HTTP 240000 ms.
+- AGENTS.md local/compartido/global: máximo dos ciclos Gemini por turno; ante timeout de work, dividir archivos y reintentar una sola vez antes de edición directa. Tres copias con SHA256 idéntico.
+- Codex instalado 0.171.0-alpha.13.2: clave nativa model_auto_compact_token_limit=60000 aplicada solo en config.toml global. Validación local app-server --strict-config --print-startup-config: exit 0, stderr vacío; otras secciones intactas. No se modificaron sesiones JSONL.
+- Tests: agregada scripts/test_bridge_timeouts.py (límites, defaults, presupuesto, cooldown 30/120, liberación y forwarding HTTP); ajustadas expectativas de rotación y payload work. Suite Python completa: 170 pruebas en 17 módulos aislados; suite MCP Node: 25 pruebas, todas aprobadas. Sintaxis Python/Node válida. También aprobadas las cuatro suites PowerShell del instalador (argv, GitHub, preservación y runtime Node portable local).
+- bridge_server.py reiniciado; GET local 8765 devuelve HTTP 200. piloto_gemini.py, chat_fijo_gemini.py y scripts/sdetecno/ no modificados por este cambio.
