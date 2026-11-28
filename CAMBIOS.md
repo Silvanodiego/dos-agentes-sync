@@ -582,3 +582,8 @@ y [comprobaciones del editor](https://playwright.dev/python/docs/actionability).
 - Reemplazado únicamente el bloque inicial de reglas en las dos copias del repo y copiado al AGENTS.md global; reglas restantes conservadas.
 - Pruebas con mocks y dos procesos Node: pool concurrente/cooldown, trabajo con respaldos, cola/huérfanos, auditoría y espera/limpieza de borrador. Servicio 8765 reiniciado y responde versión 4.
 - La nueva herramienta MCP se anuncia al cargar de nuevo el servidor MCP; no se invocaron modelos durante este cambio (sin puente). piloto_gemini.py y scripts/sdetecno/ quedan fuera del cambio.
+
+### 2026-11-28 - Bucle autónomo de destrabe en AGENTS.md
+- Reemplazado el bloque inicial por la regla de orquestación y destrabe autónomo solicitada: delegación pesada, hasta tres ciclos de Gemini ante bloqueos y firma con IDs verificables.
+- Conservadas íntegramente las reglas permanentes posteriores; sincronizadas las copias local, compartida y global en UTF-8 sin BOM.
+- Cambio limitado a reglas, CAMBIOS.md y ESTADO.md; sin modificaciones de código Python/Node ni scripts/sdetecno/.

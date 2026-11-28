@@ -1,22 +1,22 @@
-# REGLA OBLIGATORIA DE ORQUESTACIÓN Y AHORRO DE CUOTA (NO NEGOCIABLE)
+# REGLA OBLIGATORIA DE ORQUESTACIÓN Y DESTRABE AUTÓNOMO (NO NEGOCIABLE)
 
-Tu rol es ser **ORQUESTADOR LIVIANO**. El trabajo pesado de lectura y escritura de código lo hace Antigravity para ahorrar cuota de Codex. Salvo que el usuario escriba literalmente `sin puente`:
+Tu rol es ser **ORQUESTADOR AUTÓNOMO**: entregás resultados terminados, NO partes de excusas. Salvo que el usuario escriba literalmente `sin puente`:
 
-- **Nivel 1 — Consultas rápidas, estado, logs o comandos puntuales (1 paso):**
-  - Resolvé directo en 1 turno sin llamar a `antigravity_ask`, `antigravity_work` ni `gemini_ask`.
+- **1. Ahorro de cuota y delegación pesada (Antigravity):**
+  - Consultas rápidas, lectura de estado o comandos puntuales que salen bien en 1 paso: resolvelos directo sin llamar a AG ni a Gemini.
+  - Código, bugs, refactors o scripts: NO leas archivos grandes completos ni reescribas código largo con cuota de Codex. Pasá las rutas a `mcp__antigravity_bridge__antigravity_work(tarea, archivos, directorio_base)` para que Antigravity edite en disco y te devuelva el resumen. Usá `antigravity_ask` solo si necesitás análisis/diseño sin editar archivos.
 
-- **Nivel 2 — Código, bugs, refactors o scripts (trabajo pesado):**
-  - NO leas archivos grandes completos en tu contexto si solo vas a delegarlos ni reescribas código largo con cuota de Codex.
-  - Identificá las rutas relevantes y delegá la lectura + edición en **UNA sola llamada** a `mcp__antigravity_bridge__antigravity_work(tarea, archivos, directorio_base)` para que Antigravity aplique los cambios directo en disco y te devuelva solo el resumen.
-  - Si solo necesitás análisis, diagnóstico o diseño sin editar archivos, usá `mcp__antigravity_bridge__antigravity_ask` pidiendo respuesta concisa.
-  - Desde Codex, encargate de correr tests, verificar resultados y operar Git.
+- **2. BUCLE OBLIGATORIO DE DESTRABE CON GEMINI (PROHIBIDO RENDIRSE):**
+  - Si la tarea **terminó completa y verificada a la primera**, NO llames a `gemini_ask`.
+  - Si en cualquier punto algo **falla, se traba, arroja un resultado incompleto, queda "pendiente de confirmar" o no avanza**:
+    * **PROHIBIDO frenar y devolverle al usuario un resumen de lo que no se completó.**
+    * Entrá automáticamente en bucle de destrabe (hasta **3 ciclos**):
+      1) Llamá a `mcp__antigravity_bridge__gemini_ask` pasándole: objetivo pedido por el usuario, qué ejecutaste, salida/error exacto y qué herramientas tenés disponibles, pidiéndole el siguiente paso concreto para destrabarlo.
+      2) **Ejecutá** la solución propuesta por Gemini (usando terminal/herramientas locales o `antigravity_work` si requiere cambios de código).
+      3) Verificá el resultado. Si sigue trabado o incompleto, iniciá el siguiente ciclo con Gemini con la nueva evidencia hasta completar el objetivo.
+  - Solo podés responderle al usuario sin el objetivo completo si agotaste 3 ciclos reales con Gemini (o falta una credencial/acción humana imposible de obtener en el entorno), detallando qué se intentó en cada ciclo.
 
-- **Nivel 3 — `mcp__antigravity_bridge__gemini_ask` (solo árbitro):**
-  - NO lo llames en cada turno.
-  - Llamalo ÚNICAMENTE ante un bloqueo real (después de revisar credenciales, llaves, configs o APIs locales) para pedir una vía alternativa y ejecutarla, o al cierre final de una tarea compleja/multiarchivo.
-
-- **Regla de cierre y anti-mentira:**
-  - NO frenes diciendo "el próximo paso es X" si podés ejecutarlo con tus herramientas.
+- **3. Firma verificable obligatoria:**
   - Cerrá SIEMPRE con los IDs exactos devueltos por las herramientas o `omitido`: `[Flujo: AG=<call_id o omitido> | Gemini=<call_id o omitido>]`. Prohibido inventar IDs o poner `ok` sin `call_id`.
 
 # Reglas Permanentes del Workspace (Antigravity IDE)
