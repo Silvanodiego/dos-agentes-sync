@@ -1,5 +1,12 @@
 # Registro de cambios
 
+## 2026-11-29 - Reconectar mi equipo en el acceso WiFi
+
+- Publicada la opción plegable en el pop-up con el aviso obligatorio y Copiar WhatsApp.
+- La reconexión mensual repone el cupo del equipo vigente conservando el vencimiento. Para el acceso VIP, el primer canje vincula el equipo y habilita el servicio gratuito.
+- Verificado el portal instalado mediante relectura íntegra, las dos rutas del servicio activo y las simulaciones de traslado, canje y reintentos. Queda la prueba en un iPhone real.
+- Se conservan el backend y portal anteriores en /root/sdetecno/backups/reconexion_20261129.CXypzPzh y el respaldo original del portal.
+
 ## 2026-11-28 - Diseño de la pantalla de acceso WiFi
 
 - Publicado el login del perfil activo del MikroTik. Conserva CHAP, el ingreso por código y la prueba gratis.

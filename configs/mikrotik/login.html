@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="-1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SDeTecno WiFi</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: #0f172a;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+        .card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 24px;
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+        }
+        h1 { font-size: 1.8rem; margin-bottom: 4px; color: #fff; }
+        @supports (-webkit-background-clip: text) {
+            h1 {
+                background: linear-gradient(to right, #fff, #00c6ff);
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+        }
+        .subtitle { color: #94a3b8; font-size: 0.85rem; margin-bottom: 16px; }
+        .btn-free {
+            background: white;
+            color: #0f172a;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-free:hover { background: #00c6ff; color: white; }
+        .btn-free:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-green {
+            background: #22c55e;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+        .btn-green:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-wa {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+        }
+        .wa-numero {
+            margin-top: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #25D366;
+            letter-spacing: 1px;
+            -webkit-user-select: all;
+            user-select: all;
+        }
+        .wa-ayuda { color: #64748b; font-size: 0.75rem; margin-top: 2px; }
+        .msg { margin-top: 10px; font-size: 0.85rem; min-height: 18px; }
+        .divider { margin: 16px 0; border-top: 1px solid rgba(255,255,255,0.1); }
+        .qr-sub { color: #64748b; font-size: 0.8rem; margin-top: 4px; }
+        .precios {
+            color: #94a3b8;
+            font-size: 0.8rem;
+            line-height: 1.7;
+            margin-top: 0;
+        }
+        .precios b { color: #e2e8f0; }
+        .codigo-input {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.8rem;
+            text-align: center;
+            border: 2px solid #00c6ff;
+            border-radius: 12px;
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            letter-spacing: 12px;
+            margin-bottom: 8px;
+            -webkit-appearance: none;
+        }
+        .codigo-input::placeholder { letter-spacing: 4px; font-size: 0.9rem; color: #64748b; }
+        .disclaimer {
+            color: #fca5a5;
+            background: rgba(239,68,68,0.12);
+            border: 1px solid #ef4444;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            line-height: 1.4;
+            padding: 10px;
+            margin: 10px 0 14px 0;
+        }
+        .sep-text { color: #64748b; font-size: 0.8rem; margin: 12px 0; }
+
+        /* Ventanas cautivas cortas: todo el contenido permanece desplazable. */
+        html { min-height:100%; }
+        body { min-height:100vh; min-height:100dvh; height:auto; align-items:flex-start; overflow-y:auto; padding:12px; box-sizing:border-box; }
+        .card { margin:auto; min-width:0; box-sizing:border-box; overflow-wrap:break-word; }
+        button, a.btn { white-space:normal; overflow-wrap:break-word; line-height:1.4; }
+        input { min-width:0; max-width:100%; }
+        .dato { gap:10px; flex-wrap:wrap; }
+        @media(max-width:360px) { .card { padding:20px 16px; } .codigo-input { letter-spacing:8px; } }
+
+        .card { background:#072550; border-color:#244568; max-width:400px; padding:24px 20px; }
+        h1 { background:none; color:#fff; -webkit-text-fill-color:#fff; font-size:1.65rem; }
+        .subtitle { color:#c3d3e8; margin:6px 0 14px; }
+        #input-codigo { border:2px solid #deebff; background:transparent; font-size:1rem; letter-spacing:0; text-align:left; }
+        #input-codigo::placeholder { color:#deebff; letter-spacing:0; font-size:1rem; }
+        #btn-codigo { background:#22c55e; color:#052315; margin:0; }
+        #btn-wa { border:2px solid #deebff; background:transparent; color:#fff; }
+        #btn { background:transparent; color:#abeaf9; text-decoration:underline; padding:10px 12px; }
+        #content .msg:empty { min-height:0; margin:0; }
+        #content .wa-numero { margin-top:6px; font-size:0.86rem; }
+        #content .wa-ayuda, #content .qr-sub { color:#c3d3e8; }
+        .acceso-contacto { margin-top:10px; }
+        .precios-detalle { color:#c3d3e8; font-size:0.8rem; margin-top:6px; }
+        .precios-detalle summary { cursor:pointer; padding:8px; }
+        .aviso-legal { border:0; border-top:1px solid #537092; border-radius:0; margin:12px 0 0; padding:10px 0 0; background:transparent; color:#deebff; font-weight:400; }
+        @media(max-width:360px) { .card { padding:18px 14px; } }
+</style>
+</head>
+<body>
+    <div class="card">
+        <h1>SDeTecno WiFi</h1>
+        <div id="aviso-popup" class="disclaimer" style="display:none;background:rgba(245,158,11,0.15);border-color:#f59e0b;color:#fcd34d"></div>
+        <p class="subtitle" id="subtitle">Verificando acceso...</p>
+
+        $(if chap-id)
+        <form name="loginform" action="$(link-login-only)" method="post" style="display:none">
+            <input type="hidden" name="username" id="field-user" value="" />
+            <input type="hidden" name="password" id="field-pass" value="" />
+            <input type="hidden" name="dst" value="$(link-orig)" />
+            <input type="hidden" name="popup" value="true" />
+        </form>
+        <script src="/md5.js"></script>
+        <script>
+        var clientMac = '$(mac)'.toLowerCase();
+        var chapId = '$(chap-id)';
+        var chapChallenge = '$(chap-challenge)';
+        var loginEnviado = false;
+        function submitLogin() {
+            if (loginEnviado) return;
+            loginEnviado = true;
+            document.getElementById('field-user').value = clientMac.toUpperCase();
+            document.getElementById('field-pass').value = hexMD5(chapId + clientMac.toUpperCase() + chapChallenge);
+            document.loginform.submit();
+        }
+        </script>
+        $(else)
+        <form name="loginform" action="$(link-login-only)" method="post" style="display:none">
+            <input type="hidden" name="username" id="field-user" value="" />
+            <input type="hidden" name="password" id="field-pass" value="" />
+            <input type="hidden" name="dst" value="$(link-orig)" />
+            <input type="hidden" name="popup" value="true" />
+        </form>
+        <script>
+        var clientMac = '$(mac)'.toLowerCase();
+        var loginEnviado = false;
+        function submitLogin() {
+            if (loginEnviado) return;
+            loginEnviado = true;
+            document.getElementById('field-user').value = clientMac.toUpperCase();
+            document.getElementById('field-pass').value = clientMac.toUpperCase();
+            document.loginform.submit();
+        }
+        </script>
+        $(endif)
+
+        <div id="wa-form" style="display:none">
+            <p class="sep-text" style="color:#e2e8f0;font-size:0.95rem">Dejanos tu WhatsApp para recuperar tu acceso y recibir ayuda.</p>
+            <input type="tel" id="wa-tel" class="codigo-input" style="letter-spacing:2px;font-size:1.1rem" maxlength="15" inputmode="numeric" placeholder="Ej: 2634123456" autocomplete="off">
+            <div class="msg" id="wa-msg"></div>
+            <button class="btn-green" id="wa-guardar">Guardar y conectar</button>
+            <button class="btn-free" id="wa-saltar" style="margin-top:8px">Ahora no</button>
+        </div>
+
+        <div id="content" style="display:none">
+            <input type="text" id="input-codigo" class="codigo-input"
+                   maxlength="4" inputmode="numeric" pattern="[0-9]*"
+                   placeholder="C&#243;digo" autocomplete="off"
+                   oninput="this.value=this.value.replace(/[^0-9]/g,'')"
+                   onkeydown="if (event.keyCode === 13) { activarCodigo(); }">
+            <div class="msg" id="msg-codigo"></div>
+            <button class="btn-green" id="btn-codigo" onclick="activarCodigo()">Activar c&#243;digo</button>
+
+            <details class="precios-detalle">
+                <summary>Reconectar mi equipo</summary>
+                <form onsubmit="reconectarEquipo(); return false;">
+                    <input type="password" id="clave-reconexion" class="codigo-input"
+                           aria-label="Clave de reconexi&#243;n" placeholder="Clave de reconexi&#243;n"
+                           autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="32" required>
+                    <div class="msg" id="msg-reconexion" role="status"></div>
+                    <button type="submit" class="btn-green" id="btn-reconexion">Reconectar</button>
+                </form>
+            </details>
+
+            <div class="acceso-contacto">
+                <button class="btn-wa" id="btn-wa" onclick="copiarWhatsapp()">Copiar WhatsApp</button>
+                <div class="wa-numero">263 473-8438</div>
+                <div class="wa-ayuda">Si no se copia, anot&#225; este n&#250;mero</div>
+                <div class="msg" id="msg-wa"></div>
+            </div>
+            <button class="btn-free" id="btn" onclick="probarGratis()">Probar gratis</button>
+            <div class="msg" id="msg"></div>
+            <details class="precios-detalle">
+                <summary>Precios y soporte</summary>
+            <!-- PRECIOS: mantener igual a PRECIOS en backend.py, planes.php y n8n -->
+            <div class="precios">
+                1 hora <b id="p-1h">$100</b>  24 horas <b id="p-24h">$600</b><br>
+                7 d&#237;as <b id="p-7d">$1.500</b>  1 mes <b id="p-1mes">$3.500</b>
+            </div>
+            <div class="qr-sub">Soporte: 2634387577</div>
+            </details>
+        </div>
+        <div class="disclaimer aviso-legal">
+            SDeTecno WiFi es un servicio privado de internet, independiente y sin v&#237;nculo con el hospital,
+            que no interviene en su venta, cobro ni soporte. Su contrataci&#243;n es opcional y queda bajo
+            exclusiva decisi&#243;n y responsabilidad de cada usuario.
+        </div>
+
+    </div>
+
+    <script>
+    // Navegadores viejos (Internet Explorer en Windows 7) no tienen fetch ni Promise: version minima con XMLHttpRequest
+    (function () {
+        if (!window.Promise) {
+            var P = function (fn) {
+                var st = 0, val, cbs = [], self = this;
+                function fin(s, v) {
+                    if (st) return;
+                    if (s === 1 && v && typeof v.then === 'function') {
+                        v.then(function (x) { fin(1, x); }, function (e) { fin(2, e); });
+                        return;
+                    }
+                    st = s; val = v;
+                    setTimeout(function () { for (var i = 0; i < cbs.length; i++) { cbs[i](); } cbs = []; }, 0);
+                }
+                this.then = function (ok, ko) {
+                    return new P(function (res, rej) {
+                        function h() {
+                            var f = st === 1 ? ok : ko;
+                            if (typeof f !== 'function') { if (st === 1) { res(val); } else { rej(val); } return; }
+                            try { res(f(val)); } catch (e) { rej(e); }
+                        }
+                        if (st) { setTimeout(h, 0); } else { cbs.push(h); }
+                    });
+                };
+                this['catch'] = function (ko) { return self.then(null, ko); };
+                try { fn(function (v) { fin(1, v); }, function (e) { fin(2, e); }); } catch (e) { fin(2, e); }
+            };
+            window.Promise = P;
+        }
+        if (!window.fetch) {
+            window.fetch = function (url, op) {
+                op = op || {};
+                return new Promise(function (res, rej) {
+                    var x = new XMLHttpRequest();
+                    x.open(op.method || 'GET', url, true);
+                    var h = op.headers || {};
+                    for (var k in h) { if (h.hasOwnProperty(k)) { x.setRequestHeader(k, h[k]); } }
+                    x.timeout = 15000;
+                    x.onload = function () {
+                        var t = x.responseText;
+                        res({ ok: x.status >= 200 && x.status < 300, status: x.status,
+                              json: function () { return new Promise(function (a, b) { try { a(JSON.parse(t)); } catch (e) { b(e); } }); } });
+                    };
+                    x.onerror = function () { rej(new Error('red')); };
+                    x.ontimeout = function () { rej(new Error('tiempo')); };
+                    x.send(op.body || null);
+                });
+            };
+        }
+    })();
+    </script>
+    <script>
+    var WA_NUMERO = '+5492634738438';
+    var respuestaRecibida = false;
+
+    function mostrarPanel(texto) {
+        document.getElementById('subtitle').textContent = texto;
+        document.getElementById('content').style.display = 'block';
+    }
+
+    // Si el servidor tarda mas de 8 segundos, mostramos el panel igual
+    // para que el cliente no quede mirando "Verificando acceso..." para siempre.
+    setTimeout(function() {
+        if (!respuestaRecibida) {
+            mostrarPanel('Ingres\u00e1 tu c\u00f3digo o prob\u00e1 gratis');
+        }
+    }, 8000);
+
+    fetch('https://sdetecno.duckdns.org/check_mac', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({mac: clientMac})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function manejarCheck(data) {
+        respuestaRecibida = true;
+        if (data.has_access && data.pedir_whatsapp && !data.es_prueba) {
+            data.pedir_whatsapp = false;
+            pedirWhatsapp(function() { manejarCheck(data); });
+            return;
+        }
+        if (data.has_access) {
+            if (data.es_prueba) {
+                mostrarPanel('Est\u00e1s en la prueba gratis. Ingres\u00e1 tu c\u00f3digo o segu\u00ed navegando.');
+                var btnFree = document.getElementById('btn');
+                btnFree.textContent = 'Seguir con la prueba';
+                btnFree.onclick = function() { submitLogin(); };
+            } else if (data.expiring_soon) {
+                mostrarPanel('Tu plan vence pronto. Escribinos por WhatsApp para renovar.');
+                var btnVence = document.getElementById('btn');
+                var segundos = 8;
+                btnVence.textContent = 'Conectar ahora (' + segundos + ')';
+                btnVence.onclick = function() { submitLogin(); };
+                var cuenta = setInterval(function() {
+                    segundos--;
+                    if (segundos <= 0) {
+                        clearInterval(cuenta);
+                        btnVence.textContent = 'Conectando...';
+                        submitLogin();
+                    } else {
+                        btnVence.textContent = 'Conectar ahora (' + segundos + ')';
+                    }
+                }, 1000);
+            } else {
+                document.getElementById('subtitle').textContent = 'Conectando...';
+                setTimeout(submitLogin, 500);
+            }
+        } else if (data.prueba_terminada) {
+            mostrarPanel('Termin\u00f3 tu prueba gratis. \u00bfTe gust\u00f3? Copi\u00e1 nuestro WhatsApp y escribinos para comprar, o ingres\u00e1 tu c\u00f3digo.');
+            document.getElementById('btn').style.display = 'none';
+            document.getElementById('btn-wa').style.boxShadow = '0 0 0 3px #25D366';
+        } else {
+            mostrarPanel('Ingres\u00e1 tu c\u00f3digo o prob\u00e1 gratis');
+        }
+    })
+    .catch(function() {
+        respuestaRecibida = true;
+        mostrarPanel('Ingres\u00e1 tu c\u00f3digo o prob\u00e1 gratis');
+    });
+
+    function pedirWhatsapp(seguir, obligatorio) {
+        var f = document.getElementById('wa-form');
+        var listo = false;
+        function fin() {
+            if (listo) return;
+            listo = true;
+            f.style.display = 'none';
+            seguir();
+        }
+        document.getElementById('subtitle').textContent = 'Tu plan mensual est\u00e1 activo';
+        document.getElementById('content').style.display = 'none';
+        f.style.display = 'block';
+        var saltar = document.getElementById('wa-saltar');
+        saltar.style.display = obligatorio ? 'none' : '';
+        saltar.onclick = fin;
+        document.getElementById('wa-guardar').onclick = function() {
+            var btn = this;
+            var msg = document.getElementById('wa-msg');
+            var tel = document.getElementById('wa-tel').value.trim();
+            btn.disabled = true;
+            btn.textContent = 'Guardando...';
+            fetch('https://sdetecno.duckdns.org/registrar_whatsapp', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({mac: clientMac, telefono: tel})
+            })
+            .then(function(r) { return r.json(); })
+            .then(function(d) {
+                if (d.ok) {
+                    msg.style.color = '#25D366';
+                    msg.textContent = 'Listo. Tu WhatsApp qued\u00f3 guardado.';
+                    setTimeout(fin, 1500);
+                } else {
+                    msg.style.color = '#f87171';
+                    msg.textContent = d.error || 'No se pudo guardar';
+                    saltar.style.display = '';
+                    btn.disabled = false;
+                    btn.textContent = 'Guardar y conectar';
+                }
+            })
+            .catch(function() { fin(); });
+        };
+    }
+
+    function copiarWhatsapp() {
+        var msg = document.getElementById('msg-wa');
+        var btn = document.getElementById('btn-wa');
+        var copiado = false;
+        try {
+            var temp = document.createElement('textarea');
+            temp.value = WA_NUMERO;
+            temp.setAttribute('readonly', '');
+            temp.style.position = 'fixed';
+            temp.style.top = '0';
+            temp.style.left = '0';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.focus();
+            temp.select();
+            temp.setSelectionRange(0, 99999);
+            copiado = document.execCommand('copy');
+            document.body.removeChild(temp);
+        } catch (e) {
+            copiado = false;
+        }
+        if (copiado) {
+            msg.style.color = '#25D366';
+            msg.textContent = 'N\u00famero copiado.';
+            btn.textContent = 'Copiado';
+            setTimeout(function() {
+                btn.textContent = 'Copiar WhatsApp';
+            }, 4000);
+        } else {
+            msg.style.color = '#f87171';
+            msg.textContent = 'No se pudo copiar. Pod\u00e9s anotar el n\u00famero que figura arriba.';
+        }
+    }
+
+    function activarCodigo() {
+        var codigo = document.getElementById('input-codigo').value.trim();
+        var msg = document.getElementById('msg-codigo');
+        msg.style.color = '';
+        msg.textContent = '';
+
+        if (codigo.length !== 4 || isNaN(codigo)) {
+            msg.style.color = '#f87171';
+            msg.textContent = 'Ingres\u00e1 4 n\u00fameros';
+            return;
+        }
+
+        var btn = document.getElementById('btn-codigo');
+        btn.disabled = true;
+        btn.textContent = 'Verificando...';
+
+        fetch('https://sdetecno.duckdns.org/validar_codigo', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({codigo: codigo, mac: clientMac})
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.ok) {
+                msg.style.color = '#00c6ff';
+                msg.textContent = 'Activado! Conectando...';
+                if (data.pedir_whatsapp) {
+                    setTimeout(function() { pedirWhatsapp(submitLogin, true); }, 800);
+                } else {
+                    setTimeout(submitLogin, 800);
+                }
+            } else {
+                msg.style.color = '#f87171';
+                msg.textContent = data.error || 'C\u00f3digo inv\u00e1lido';
+                btn.disabled = false;
+                btn.textContent = 'Activar c\u00f3digo';
+            }
+        })
+        .catch(function() {
+            // El servidor no responde: se intenta entrar con el codigo directo contra el router (modo sin VPS)
+            msg.style.color = '#fbbf24';
+            msg.textContent = 'Sin conexi\u00f3n con el servidor, probando acceso directo...';
+            setTimeout(function() { loginOffline(codigo); }, 600);
+        });
+    }
+
+    function reconectarEquipo() {
+        var input = document.getElementById('clave-reconexion');
+        var msg = document.getElementById('msg-reconexion');
+        var btn = document.getElementById('btn-reconexion');
+        if (btn.disabled) return;
+        msg.textContent = 'Verificando...';
+        btn.disabled = true;
+        fetch('https://sdetecno.duckdns.org/validar_codigo', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({clave_reconexion: input.value.trim(), mac: clientMac})
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.ok) {
+                input.value = '';
+                msg.textContent = 'Listo. Conectando...';
+                submitLogin();
+                return;
+            }
+            msg.textContent = data.error || 'No se pudo reconectar el equipo.';
+            btn.disabled = false;
+        })
+        .catch(function() {
+            msg.textContent = 'No se pudo verificar la clave. Volv\u00e9 a intentar.';
+            btn.disabled = false;
+        });
+    }
+
+    function loginOffline(codigo) {
+        document.getElementById('field-user').value = 'c' + codigo;
+        document.getElementById('field-pass').value = (typeof chapId !== 'undefined' && chapId) ? hexMD5(chapId + codigo + chapChallenge) : codigo;
+        document.loginform.submit();
+    }
+
+    function probarGratis() {
+        var btn = document.getElementById('btn');
+        var msg = document.getElementById('msg');
+        btn.disabled = true;
+        btn.textContent = 'Conectando...';
+        msg.style.color = '';
+        msg.textContent = '';
+
+        fetch('https://sdetecno.duckdns.org/prueba_gratis', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ mac: clientMac })
+        })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            if (data.ok) {
+                msg.style.color = '#00c6ff';
+                msg.textContent = 'Conectando...';
+                setTimeout(submitLogin, 500);
+            } else {
+                msg.style.color = '#f87171';
+                msg.textContent = data.error || 'Error al conectar';
+                btn.disabled = false;
+                btn.textContent = 'Probar gratis';
+            }
+        })
+        .catch(function() {
+            msg.style.color = '#f87171';
+            msg.textContent = 'Error de conexi\u00f3n. Intent\u00e1 de nuevo.';
+            btn.disabled = false;
+            btn.textContent = 'Probar gratis';
+        });
+    }
+    // Aviso editable desde el panel admin (vacio = no se muestra)
+    try {
+        fetch('https://sdetecno.duckdns.org/aviso_popup')
+        .then(function(r) { return r.json(); })
+        .then(function(a) {
+            if (a && a.texto) {
+                var el = document.getElementById('aviso-popup');
+                el.textContent = a.texto;
+                el.style.display = 'block';
+            }
+        })
+        .catch(function() {});
+    } catch (e) {}
+    // Precios desde el backend (fuente unica). Si falla, quedan los escritos arriba.
+    try {
+        fetch('https://sdetecno.duckdns.org/precios')
+        .then(function(r) { return r.json(); })
+        .then(function(p) {
+            ['1h', '24h', '7d', '1mes'].forEach(function(k) {
+                var el = document.getElementById('p-' + k);
+                var v = parseInt(p[k], 10);
+                if (el && v > 0) { el.textContent = '$' + String(v).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+            });
+        })
+        .catch(function() {});
+    } catch (e) {}
+    </script>
+</body>
+</html>
