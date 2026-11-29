@@ -598,3 +598,11 @@ y [comprobaciones del editor](https://playwright.dev/python/docs/actionability).
 - Codex instalado 0.171.0-alpha.13.2: clave nativa model_auto_compact_token_limit=60000 aplicada solo en config.toml global. Validación local app-server --strict-config --print-startup-config: exit 0, stderr vacío; otras secciones intactas. No se modificaron sesiones JSONL.
 - Tests: agregada scripts/test_bridge_timeouts.py (límites, defaults, presupuesto, cooldown 30/120, liberación y forwarding HTTP); ajustadas expectativas de rotación y payload work. Suite Python completa: 170 pruebas en 17 módulos aislados; suite MCP Node: 25 pruebas, todas aprobadas. Sintaxis Python/Node válida. También aprobadas las cuatro suites PowerShell del instalador (argv, GitHub, preservación y runtime Node portable local).
 - bridge_server.py reiniciado; GET local 8765 devuelve HTTP 200. piloto_gemini.py, chat_fijo_gemini.py y scripts/sdetecno/ no modificados por este cambio.
+
+## 2026-11-29 - Desactivacion de Antigravity
+- MCP antigravity_bridge y plugin agy-codex deshabilitados en Codex; plantilla compartida con MCP deshabilitado. Configuracion local respaldada fuera de Git.
+- ANTIGRAVITY_DESACTIVADO impide arranque y recuperacion de Cascada AG/Antigravity Manager; panel informa desactivacion sin consultar cuentas.
+- Tres copias AGENTS actualizadas para trabajar directamente. Git, chats y Chat Fijo Gemini se conservan.
+- Tarea DosAgentes_Verificador_10m e inicio automatico del Manager suspendidos; procesos relacionados detenidos. Respaldos locales en .sync-local/antigravity-desactivado-*.
+
+- Correccion: restaurados inicio y porcentajes del monitor Codex; no depende de Antigravity. Widget local respaldado y ajustado para ocultar solo Antigravity y conservar los porcentajes Codex; acceso directo Startup restaurado.

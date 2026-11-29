@@ -206,7 +206,11 @@ def listening(port):
 def start_services():
     pythonw = Path(sys.executable).with_name('pythonw.exe')
     failures = []
-    for script, port in [('bridge_server.py', 8765), ('panel_control.py', 8787)]:
+    ag_disabled = (ROOT / 'ANTIGRAVITY_DESACTIVADO').exists()
+    services = [('panel_control.py', 8787)]
+    if not ag_disabled:
+        services.insert(0, ('bridge_server.py', 8765))
+    for script, port in services:
         if not listening(port):
             subprocess.Popen([str(pythonw), '-X', 'utf8', str(ROOT / script)], cwd=ROOT,
                              creationflags=FLAGS, stdin=subprocess.DEVNULL,
@@ -235,7 +239,7 @@ def start_services():
             failures.append('monitor_cuota.pyw')
     if failures:
         raise RuntimeError('Servicios no iniciados: ' + ', '.join(failures))
-    logging.info('Servicios disponibles: puente 8765, panel 8787, monitor')
+    logging.info('Servicios disponibles: panel 8787; Antigravity %s', 'desactivado' if ag_disabled else 'activo')
 
 
 def main():

@@ -3,6 +3,10 @@
 $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+if (Test-Path -LiteralPath (Join-Path $root 'ANTIGRAVITY_DESACTIVADO')) {
+    Write-Output 'Antigravity desactivado por el usuario; verificador y recuperacion suspendidos.'
+    exit 0
+}
 Add-Type -AssemblyName System.Net.Http
 $handler = New-Object System.Net.Http.HttpClientHandler
 $handler.UseProxy = $false

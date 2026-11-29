@@ -3,6 +3,10 @@
 $OutputEncoding = [Console]::OutputEncoding
 $ErrorActionPreference = 'Stop'
 $root = 'C:\dos_agentes_local'
+if (Test-Path -LiteralPath (Join-Path $root 'ANTIGRAVITY_DESACTIVADO')) {
+    Write-Output 'Antigravity desactivado por el usuario; verificador y recuperacion suspendidos.'
+    exit 0
+}
 $verificador = Join-Path $root 'scripts\verificar_flujo_10m.ps1'
 $log = Join-Path $root 'logs\verificador_10m.log'
 if (-not (Test-Path -LiteralPath $verificador -PathType Leaf)) {

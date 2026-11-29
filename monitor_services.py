@@ -48,6 +48,8 @@ def http_json(port, path):
         return json.load(response)
 
 def cascada_status():
+    if (ROOT / "ANTIGRAVITY_DESACTIVADO").exists():
+        return {"ok": True, "disabled": True, "detail": "Desactivada por el usuario", "services": {}}
     services = {}
     for port, path in ((8765, '/health'), (8045, '/v1/models')):
         try:
