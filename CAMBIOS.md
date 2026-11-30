@@ -1,5 +1,13 @@
 # Registro de cambios
 
+## 2026-11-30 - Reactivar Antigravity conservando Codex
+
+- Retirado ANTIGRAVITY_DESACTIVADO y restauradas las reglas de orquestación en las tres copias de AGENTS.md; porcentajes y monitor Codex preservados.
+- MCP antigravity_bridge y plugin agy-codex habilitados en la configuración local; plantilla MCP actualizada.
+- Restaurados inicio AntigravityManagerProxy, tarea DosAgentes_Verificador_10m y widget; respaldos locales en .sync-local/antigravity-reactivado-*.
+- Verificado: recuperación de Manager/8765; panel y CDP activos; consulta real devuelve ANTIGRAVITY_ACTIVO con cuenta 1 y gemini-4-argon-high.
+- El catálogo MCP de este chat no contiene antigravity_bridge; configuración habilitada para la próxima carga.
+
 ## 2026-11-29 - Reconectar mi equipo en el acceso WiFi
 
 - Publicada la opción plegable en el pop-up con el aviso obligatorio y Copiar WhatsApp.

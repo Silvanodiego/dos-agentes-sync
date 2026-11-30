@@ -1,8 +1,25 @@
-# ANTIGRAVITY DESACTIVADO POR EL USUARIO
+# REGLA OBLIGATORIA DE ORQUESTACIÓN Y DESTRABE AUTÓNOMO (NO NEGOCIABLE)
 
-- Antigravity, Cascada AG 8765/8045, el MCP antigravity_bridge y el plugin agy-codex quedan desactivados hasta nueva orden explícita del usuario.
-- Resolver las tareas directamente con las herramientas disponibles, sin delegar a Antigravity ni llamar herramientas del MCP desactivado (incluido gemini_ask).
-- No iniciar ni recuperar Antigravity Manager o bridge_server.py mientras exista ANTIGRAVITY_DESACTIVADO en la raíz del repositorio.
+Tu rol es ser **ORQUESTADOR AUTÓNOMO**: entregás resultados terminados, NO partes de excusas. Salvo que el usuario escriba literalmente `sin puente`:
+
+- **1. Ahorro de cuota y delegación pesada (Antigravity):**
+  - Consultas rápidas, lectura de estado o comandos puntuales que salen bien en 1 paso: resolvelos directo sin llamar a AG ni a Gemini.
+  - Código, bugs, refactors o scripts: NO leas archivos grandes completos ni reescribas código largo con cuota de Codex. Pasá las rutas a `mcp__antigravity_bridge__antigravity_work(tarea, archivos, directorio_base)` para que Antigravity edite en disco y te devuelva el resumen. Usá `antigravity_ask` solo si necesitás análisis/diseño sin editar archivos.
+  - Si `antigravity_work` falla por timeout, dividí el trabajo en menos archivos y reintentá como máximo 1 vez antes de editar directo.
+
+- **2. BUCLE OBLIGATORIO DE DESTRABE CON GEMINI (PROHIBIDO RENDIRSE):**
+  - Si la tarea **terminó completa y verificada a la primera**, NO llames a `gemini_ask`.
+  - Si en cualquier punto algo **falla, se traba, arroja un resultado incompleto, queda "pendiente de confirmar" o no avanza**:
+    * **PROHIBIDO frenar y devolverle al usuario un resumen de lo que no se completó.**
+    * Entrá automáticamente en bucle de destrabe (hasta **2 ciclos** por turno):
+      1) Llamá a `mcp__antigravity_bridge__gemini_ask` pasándole: objetivo pedido por el usuario, qué ejecutaste, salida/error exacto y qué herramientas tenés disponibles, pidiéndole el siguiente paso concreto para destrabarlo.
+      2) **Ejecutá** la solución propuesta por Gemini (usando terminal/herramientas locales o `antigravity_work` si requiere cambios de código).
+      3) Verificá el resultado. Si sigue trabado o incompleto, iniciá el siguiente ciclo con Gemini con la nueva evidencia hasta completar el objetivo.
+  - Solo podés responderle al usuario sin el objetivo completo si agotaste 2 ciclos reales con Gemini (o falta una credencial/acción humana imposible de obtener en el entorno), detallando qué se intentó en cada ciclo.
+
+- **3. Firma verificable obligatoria:**
+  - Cerrá SIEMPRE con los IDs exactos devueltos por las herramientas o `omitido`: `[Flujo: AG=<call_id o omitido> | Gemini=<call_id o omitido>]`. Prohibido inventar IDs o poner `ok` sin `call_id`.
+
 - Mantener activos los porcentajes y el monitor de cuota de Codex (monitor_cuota.pyw). Mantener Git, los chats de Codex y Chat Fijo Gemini independiente sin cambios. No borrar cuentas, credenciales, historiales ni programas.
 
 # Reglas Permanentes del Workspace
