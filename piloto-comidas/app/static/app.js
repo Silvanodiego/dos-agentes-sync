@@ -73,11 +73,11 @@ function showDashboard({date, gym, weekly_eggs: eggs, budget: b, meals, quick}) 
     : weekday === 6 ? ["sabado", "Ver lista de hoy"] : null;
   const mealList = meals.map((meal, index) => `
     <article class="meal">
-      <span class="meal-mark" aria-hidden="true">${["☕", "▤", "◒", "☾"][index]}</span>
-      <div><span class="label muted">${esc(meal.label)}</span><h3>${esc(meal.title)}</h3>
+      <div class="meal-label"><span class="meal-mark" aria-hidden="true">${["☀", "◉", "◒", "☾"][index]}</span><span class="label">${esc(meal.label)}</span></div>
+      <div><h3>${esc(meal.title)}</h3>
         <p class="muted">${meal.ingredients.map((item) => `${quantity(item.quantity, item.unit)} ${esc(item.name)}`).join(" · ")}</p>
       </div>
-      ${meal.consumed ? '<span class="meal-done">✓ Registrado</span>' : `<button type="button" class="primary" aria-label="Registrar ${esc(meal.label)}" data-consume="${esc(meal.id)}">Consumí</button>`}
+      ${meal.consumed ? '<span class="meal-done">✓ Registrado</span>' : `<button type="button" class="primary" aria-label="Registrar ${esc(meal.label)}" data-consume="${esc(meal.id)}">Registrar</button>`}
     </article>`).join("");
   const metrics = [
     ["Caja de hoy", b.cash_today], ["Caja del mes", b.cash_month],
@@ -85,12 +85,16 @@ function showDashboard({date, gym, weekly_eggs: eggs, budget: b, meals, quick}) 
     ["Mascotas y Otros hoy", b.pets_today],
   ];
   screen.innerHTML = `
-    <header class="hero hero-today">
-      <div><h1>Hoy</h1><p>${recorded} de ${meals.length} comidas registradas</p></div>
+    <header class="today-overview">
+      <div><time datetime="${esc(date)}">${dateText(date)}</time><h1>Hoy</h1></div>
+      <div class="today-progress">
+        <p><strong>${recorded}/${meals.length}</strong> comidas registradas</p>
+        <progress value="${recorded}" max="${meals.length || 1}" aria-label="Comidas registradas"></progress>
+      </div>
       ${dailyLink ? `<a class="button" href="#${dailyLink[0]}">${dailyLink[1]} →</a>` : ""}
     </header>
     <div class="layout dashboard"><div class="stack">
-      <section class="menu-panel" aria-label="Menú del día"><div class="meals">${mealList}</div></section>
+      <section class="menu-panel" aria-labelledby="meal-heading"><h2 id="meal-heading">Menú del día</h2><div class="meals">${mealList}</div></section>
       <section class="panel">
         <div class="panel-head"><h2>Consumo rápido</h2></div>
         <div class="controls">${quick.map((item) => `<button type="button" data-consume="${esc(item.id)}" ${item.consumed ? "disabled" : ""}>${item.consumed ? "Registrado · " : "−"}${esc(item.label)}</button>`).join("")}</div>

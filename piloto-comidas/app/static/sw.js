@@ -1,13 +1,16 @@
 "use strict";
 
-const cacheName = "piloto-comidas-v2";
-const shell = ["/", "/manifest.json", "/static/style.css?v=2", "/static/app.js?v=2",
+const cacheName = "piloto-comidas-v3";
+const shell = ["/", "/manifest.json", "/static/style.css?v=3", "/static/app.js?v=3",
   "/static/icon-192.png", "/static/icon-512.png"];
 const assets = new Set(shell.slice(1));
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(shell)));
-  self.skipWaiting();
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    await cache.addAll(shell.map((url) => new Request(url, {cache: "reload"})));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (event) => {
@@ -29,7 +32,7 @@ self.addEventListener("fetch", (event) => {
     const cache = await caches.open(cacheName);
     const key = navigation ? "/" : resource;
     try {
-      const response = await fetch(event.request);
+      const response = await fetch(event.request, navigation ? {cache: "no-cache"} : undefined);
       if (response.ok) await cache.put(key, response.clone());
       return response;
     } catch {
