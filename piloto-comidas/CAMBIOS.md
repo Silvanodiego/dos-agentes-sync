@@ -1,0 +1,8 @@
+# Cambios
+
+## 2026-12-09
+
+- Primera versión de Piloto Comidas con cinco pantallas, menú semanal, Modo Gimnasio e inventario con historial de precios.
+- Caja de comida, gastos de mascotas y hogar, y amortización de adelantos calculados por separado.
+- Lista del sábado con proyección de stock, checklist y transferencia a tickets. Guía del domingo con temporizadores y confirmación de apagado entre bloques.
+- FastAPI, SQLite con carga inicial idempotente, PWA instalable, Dockerfile y Compose.

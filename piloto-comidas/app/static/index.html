@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17382d">
+  <meta name="description" content="Tu plan semanal de comidas, compras e inventario en Santa Rosa, Mendoza.">
+  <title>Piloto Comidas</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <link rel="icon" href="/static/icon-192.png">
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#hoy"><img src="/static/icon-192.png" width="42" height="42" alt=""><span>Piloto <strong>Comidas</strong></span></a>
+    <nav aria-label="Navegación principal">
+      <a data-tab="hoy" href="#hoy"><span aria-hidden="true">◉</span><b>Hoy</b></a>
+      <a data-tab="stock" href="#stock"><span aria-hidden="true">▤</span><b>Inventario</b></a>
+      <a data-tab="tickets" href="#tickets"><span aria-hidden="true">▧</span><b>Compras</b></a>
+      <a data-tab="sabado" href="#sabado"><span aria-hidden="true">☷</span><b>Lista<span class="desktop"> del sábado</span></b></a>
+      <a data-tab="domingo" href="#domingo"><span aria-hidden="true">◷</span><b>Domingo</b></a>
+    </nav>
+    <div class="sidebar-bottom"><span>Santa Rosa, Mendoza</span></div>
+  </aside>
+  <main>
+    <header class="topbar"><a class="mobile-brand" href="#hoy"><img src="/static/icon-192.png" width="31" height="31" alt=""> Piloto Comidas</a><span id="today-label"></span><button type="button" id="install" hidden>Instalar</button></header>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+    <section id="screen" aria-label="Contenido"><p class="panel">Cargando…</p></section>
+  </main>
+  <template id="ticket-template">
+    <fieldset class="ticket-row">
+      <legend>Insumo</legend>
+      <div class="form-grid">
+        <label>Producto<select name="product_id" required></select></label>
+        <label class="new-product" hidden>Nombre<input name="name" maxlength="100" placeholder="Ej. detergente"></label>
+        <label>Categoría<select name="category"><option value="food">Comida</option><option value="other">Mascotas y Otros</option></select></label>
+        <label class="new-product" hidden>Ubicación<select name="location"><option>Heladera</option><option>Freezer</option><option>Alacena</option></select></label>
+        <label>Unidad<select name="unit"></select></label>
+        <label>Cantidad<input name="quantity" required type="number" min="0.000001" step="any" inputmode="decimal"></label>
+        <label>Precio total ($)<input name="total" required type="number" min="0" step="0.01" inputmode="decimal" placeholder="Precio del ticket"></label>
+        <label class="check"><input name="multiweek" type="checkbox"> Stock multi-semana</label>
+        <label class="allocation" hidden>Días de amortización<input name="days" type="number" min="2" max="365" step="1" placeholder="Automático"></label>
+      </div>
+      <button class="quiet remove-row" type="button">Quitar ítem</button>
+    </fieldset>
+  </template>
+  <dialog id="item-dialog"></dialog>
+</body>
+</html>

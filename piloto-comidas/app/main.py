@@ -1,6 +1,7 @@
 from collections import Counter, defaultdict
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
+from datetime import date as calendar_date
 from decimal import Decimal, ROUND_HALF_UP
 import json
 import math
@@ -54,7 +55,7 @@ class PurchaseItem(Input):
 
 class Ticket(Input):
     items: list[PurchaseItem] = Field(min_length=1, max_length=80)
-    date: date | None = None
+    date: calendar_date | None = None
     request_id: str | None = Field(default=None, min_length=1, max_length=100)
 
 
