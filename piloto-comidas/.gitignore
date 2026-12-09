@@ -1,0 +1,7 @@
+!/Dockerfile
+!/.dockerignore
+!/docker-compose.yml
+!/app/static/manifest.json
+!/app/static/icon-192.png
+!/app/static/icon-512.png
+/data/
