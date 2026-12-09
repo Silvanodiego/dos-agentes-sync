@@ -1,7 +1,11 @@
 # Estado del proyecto
 
 - Fecha 2026-12-09, Santa Rosa, Mendoza.
-- Piloto Comidas implementado en FastAPI, SQLite y JavaScript. Incluye inventario inicial, presupuesto, compras, lista del sábado y tanda secuencial del domingo.
-- Verificado con la API y en Edge móvil y escritorio. Se comprobaron el seed, la amortización, los tickets, la persistencia, el manifiesto, el service worker y la navegación sin conexión.
-- Dockerfile y Compose validados estáticamente. La construcción de la imagen queda pendiente en un equipo con motor Docker.
-- Puerto local 8000. Para iniciar en Windows: `.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000`.
+- Piloto Comidas en FastAPI, SQLite y JavaScript. Incluye inventario, presupuesto, compras, lista del sábado y tanda secuencial del domingo.
+- Producción en https://piloto-comidas.sdetecno.duckdns.org/ con HTTPS de Let's Encrypt y autenticación de Nginx. Certbot renueva con webroot.
+- VPS en /opt/piloto-comidas. Docker Compose publica solo 127.0.0.1:8789 y conserva SQLite en el volumen piloto-comidas_piloto-data.
+- Base local migrada mediante SQLite backup. Se comprobó su integridad y la igualdad del contenido tras arrancar el contenedor.
+- Se verificaron la redirección HTTPS, la autenticación y la continuidad de los sitios y contenedores existentes.
+- Edge verificó el service worker y la instalación PWA con autenticación en producción.
+- Para revisar el servicio, ejecutar en el VPS: cd /opt/piloto-comidas && docker compose -p piloto-comidas ps.
+- Para usar la base compartida desde cualquier dispositivo, abrir la URL de producción.
