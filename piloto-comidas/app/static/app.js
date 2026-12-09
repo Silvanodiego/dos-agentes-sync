@@ -14,6 +14,8 @@ let activeTab;
 let navRevision = 0;
 let ticketSelection = [];
 let noticeTimer;
+let stockSearch = "";
+let stockPlace = "";
 
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -24,7 +26,7 @@ const quantity = (value, unit) => `${number.format(value)} ${esc(value === 1 ? (
 const dateText = (value) => calendar.format(new Date(`${value}T12:00:00Z`));
 const today = () => mendoza.format(new Date());
 const option = (value, label = value) => `<option value="${esc(value)}">${esc(label)}</option>`;
-const hero = (title, subtitle) => `<header class="hero"><h1>${title}</h1><p>${subtitle}</p></header>`;
+const hero = (title, subtitle) => `<header class="hero"><h1>${title}</h1>${subtitle ? `<p>${subtitle}</p>` : ""}</header>`;
 const uid = () => globalThis.crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
 async function api(path, method = "GET", body) {
@@ -65,22 +67,30 @@ async function busy(control, task) {
 
 function showDashboard({date, gym, weekly_eggs: eggs, budget: b, meals, quick}) {
   document.querySelector("#today-label").textContent = dateText(date);
+  const recorded = meals.filter((meal) => meal.consumed).length;
+  const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+  const dailyLink = weekday === 0 ? ["domingo", "Abrir la tanda"]
+    : weekday === 6 ? ["sabado", "Ver lista de hoy"] : null;
   const mealList = meals.map((meal, index) => `
     <article class="meal">
       <span class="meal-mark" aria-hidden="true">${["☕", "▤", "◒", "☾"][index]}</span>
       <div><span class="label muted">${esc(meal.label)}</span><h3>${esc(meal.title)}</h3>
         <p class="muted">${meal.ingredients.map((item) => `${quantity(item.quantity, item.unit)} ${esc(item.name)}`).join(" · ")}</p>
       </div>
-      <button type="button" class="${meal.consumed ? "quiet" : "primary"}" data-consume="${esc(meal.id)}" ${meal.consumed ? "disabled" : ""}>${meal.consumed ? "Registrado" : "Consumí"}</button>
+      ${meal.consumed ? '<span class="meal-done">✓ Registrado</span>' : `<button type="button" class="primary" aria-label="Registrar ${esc(meal.label)}" data-consume="${esc(meal.id)}">Consumí</button>`}
     </article>`).join("");
   const metrics = [
     ["Caja de hoy", b.cash_today], ["Caja del mes", b.cash_month],
-    ["Costo amortizado hoy", b.amortized_daily], ["Promedio diario amortizado", b.amortized_average],
-    ["Mascotas y Otros hoy", b.pets_today], ["Mascotas y Otros semanal", b.pets_week],
+    ["Costo amortizado hoy", b.amortized_daily],
+    ["Mascotas y Otros hoy", b.pets_today],
   ];
-  screen.innerHTML = hero("Hoy", "Comidas, consumo y presupuesto de Santa Rosa.") + `
-    <div class="layout"><div class="stack">
-      <section class="panel"><div class="panel-head"><h2>Menú del día</h2></div><div class="meals">${mealList}</div></section>
+  screen.innerHTML = `
+    <header class="hero hero-today">
+      <div><h1>Hoy</h1><p>${recorded} de ${meals.length} comidas registradas</p></div>
+      ${dailyLink ? `<a class="button" href="#${dailyLink[0]}">${dailyLink[1]} →</a>` : ""}
+    </header>
+    <div class="layout dashboard"><div class="stack">
+      <section class="menu-panel" aria-label="Menú del día"><div class="meals">${mealList}</div></section>
       <section class="panel">
         <div class="panel-head"><h2>Consumo rápido</h2></div>
         <div class="controls">${quick.map((item) => `<button type="button" data-consume="${esc(item.id)}" ${item.consumed ? "disabled" : ""}>${item.consumed ? "Registrado · " : "−"}${esc(item.label)}</button>`).join("")}</div>
@@ -91,7 +101,11 @@ function showDashboard({date, gym, weekly_eggs: eggs, budget: b, meals, quick}) 
         <p class="budget-total">${money(b.cash_week)} <span>de ${money(b.weekly_limit)}</span></p>
         <progress value="${Math.min(b.cash_week, b.weekly_limit)}" max="${b.weekly_limit}" aria-label="Comida gastada en la semana"></progress>
         <p class="muted">Semana desde el ${dateText(b.cycle_start)} · Tope ${money(b.daily_limit)}/día y ${money(b.monthly_limit)}/mes</p>
-        <dl class="totals">${metrics.map(([label, value]) => `<div><dt>${label}</dt><dd>${money(value)}</dd></div>`).join("")}</dl>
+        <div class="budget-highlight"><span>Promedio diario amortizado</span><strong>${money(b.amortized_average)}</strong></div>
+        <div class="budget-extra"><span>Mascotas y Otros semanal</span><strong>${money(b.pets_week)}</strong></div>
+        <details class="budget-details"><summary>Ver detalle de gastos</summary>
+          <dl class="totals">${metrics.map(([label, value]) => `<div><dt>${label}</dt><dd>${money(value)}</dd></div>`).join("")}</dl>
+        </details>
       </section>
       <section class="panel">
         <h2>Modo Gimnasio</h2>
@@ -119,10 +133,27 @@ function showDashboard({date, gym, weekly_eggs: eggs, budget: b, meals, quick}) 
 }
 
 function showStock(products) {
-  screen.innerHTML = hero("Inventario", "Lo que tenés para cocinar y lo que conviene usar primero.") + `
-    <div class="stack">${places.map((place) => {
+  screen.innerHTML = hero("Inventario", "") + `
+    <div class="stock-toolbar">
+      <label>Buscar insumo<input id="stock-search" type="search" placeholder="Ej. yogur" autocomplete="off"></label>
+      <label>Ubicación<select id="stock-place">${option("", "Todas")}${places.map((place) => option(place)).join("")}</select></label>
+    </div>
+    <div id="stock-results" class="stack"></div>`;
+  const search = screen.querySelector("#stock-search");
+  const locationFilter = screen.querySelector("#stock-place");
+  const results = screen.querySelector("#stock-results");
+  search.value = stockSearch;
+  locationFilter.value = stockPlace;
+
+  function updateResults() {
+    stockSearch = search.value;
+    stockPlace = locationFilter.value;
+    const query = stockSearch.trim().toLocaleLowerCase("es").normalize("NFD").replace(/\p{Diacritic}/gu, "");
+    const groups = (stockPlace ? [stockPlace] : places).map((place) => {
       const items = products.filter((item) => item.location === place)
+        .filter((item) => item.name.toLocaleLowerCase("es").normalize("NFD").replace(/\p{Diacritic}/gu, "").includes(query))
         .sort((a, b) => Number(b.priority) - Number(a.priority) || a.name.localeCompare(b.name, "es"));
+      if (!items.length) return "";
       return `<section class="panel"><div class="panel-head"><h2>${place}</h2><span class="muted">${items.length} insumos</span></div>
         <div>${items.map((item) => `<article class="record"><div>
           <h3>${esc(item.name)} ${item.priority ? '<span class="tag">Usar primero</span>' : ""}</h3>
@@ -131,10 +162,16 @@ function showStock(products) {
           ${item.category === "other" ? '<small>Mascotas y Otros</small>' : ""}
         </div><button type="button" data-stock="${esc(item.id)}" aria-label="Ajustar ${esc(item.name)}">Ajustar</button></article>`).join("") || '<p class="muted">Todavía no hay insumos en esta ubicación.</p>'}</div>
       </section>`;
-    }).join("")}</div>`;
-  for (const button of screen.querySelectorAll("[data-stock]")) {
-    button.addEventListener("click", () => showStockEditor(products.find((item) => item.id === button.dataset.stock)));
+    });
+    results.innerHTML = groups.join("") || '<p class="panel" role="status">No hay insumos para esta búsqueda.</p>';
   }
+  search.addEventListener("input", updateResults);
+  locationFilter.addEventListener("change", updateResults);
+  results.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-stock]");
+    if (button) showStockEditor(products.find((item) => item.id === button.dataset.stock));
+  });
+  updateResults();
 }
 
 function showStockEditor(item) {
@@ -174,17 +211,17 @@ function showStockEditor(item) {
 }
 
 function showTickets(products) {
-  screen.innerHTML = hero("Compras", "Registrá los ítems del ticket y sumalos al inventario.") + `
-    <div class="layout"><form id="ticket" class="panel">
-      <div class="panel-head"><h2>Cargar ticket</h2></div>
+  screen.innerHTML = hero("Compras", "") + `
+    <form id="ticket" class="panel ticket-panel" aria-label="Cargar ticket">
       <label class="ticket-date">Fecha de compra<input name="date" type="date" value="${today()}" max="${today()}" required></label>
       <div id="ticket-rows"></div>
-      <div class="controls push"><button type="button" id="add-row">Agregar ítem</button><button type="submit" class="primary">Guardar ticket</button></div>
-    </form><aside class="panel stack"><h2>Total del ticket</h2>
-      <p>Comida <strong id="total-food">${money(0)}</strong></p>
-      <p>Mascotas y Otros <strong id="total-other">${money(0)}</strong></p>
-      <p class="muted">Marcá el stock multi-semana para repartir su costo entre los días que cubre. El importe completo se registra el día de la compra.</p>
-    </aside></div>`;
+      <button type="button" class="quiet" id="add-row">＋ Agregar ítem</button>
+      <div class="ticket-summary">
+        <dl><div><dt>Comida</dt><dd id="total-food">${money(0)}</dd></div>
+          <div><dt>Mascotas y Otros</dt><dd id="total-other">${money(0)}</dd></div></dl>
+        <button type="submit" class="primary">Guardar ticket</button>
+      </div>
+    </form>`;
   const form = screen.querySelector("#ticket");
   const container = form.querySelector("#ticket-rows");
   let requestId = uid();
@@ -194,7 +231,7 @@ function showTickets(products) {
     for (const [category, total] of Object.entries(totals)) screen.querySelector(`#total-${category}`).textContent = money(total);
     for (const button of container.querySelectorAll(".remove-row")) button.hidden = container.children.length === 1;
   }
-  function addRow(preset) {
+  function addRow(preset, focus = false) {
     const row = document.querySelector("#ticket-template").content.firstElementChild.cloneNode(true);
     const fields = Object.fromEntries([...row.querySelectorAll("[name]")].map((field) => [field.name, field]));
     fields.product_id.innerHTML = option("", "Elegí un insumo") + products.map((item) => option(item.id, item.name)).join("") + option("__new", "Agregar producto nuevo");
@@ -219,6 +256,7 @@ function showTickets(products) {
       fields.multiweek.disabled = fields.category.value !== "food";
       if (fields.multiweek.disabled) fields.multiweek.checked = false;
       row.querySelector(".allocation").hidden = !fields.multiweek.checked;
+      fields.days.disabled = !fields.multiweek.checked;
     }
     container.append(row);
     if (preset) {
@@ -230,11 +268,12 @@ function showTickets(products) {
     fields.category.addEventListener("change", allowAdvance);
     fields.multiweek.addEventListener("change", allowAdvance);
     row.querySelector(".remove-row").onclick = () => { row.remove(); updateTotals(); };
+    if (focus) fields.product_id.focus();
   }
   const presets = ticketSelection;
   ticketSelection = [];
   for (const preset of presets.length ? presets : [null]) addRow(preset);
-  form.querySelector("#add-row").onclick = () => addRow();
+  form.querySelector("#add-row").onclick = () => addRow(null, true);
   form.oninput = updateTotals;
   form.onsubmit = (event) => {
     event.preventDefault();
@@ -261,11 +300,12 @@ function showShopping(data) {
   const checkedItems = new Set(data.items.filter((item) => item.checked).map((item) => item.id));
   screen.innerHTML = hero("Lista del sábado", `Compra de la mañana · Del ${dateText(data.start)} al ${dateText(data.end)}`) + `
     <div class="layout"><section class="panel"><div class="panel-head"><h2>Faltantes de la semana</h2>
-      <button class="primary" id="buy-checked" type="button" ${checkedItems.size ? "" : "disabled"}>Cargar seleccionados</button></div>
+      <span id="checked-count" class="muted" role="status"></span></div>
       <div>${data.items.map((item) => `<article class="record">
         <label class="check shop-check"><input type="checkbox" data-shop="${esc(item.id)}" ${item.checked ? "checked" : ""}>
           <span><strong>${esc(item.name)}</strong><small>Faltan ${quantity(item.quantity, item.unit)} · Disponible al inicio ${quantity(item.projected_stock, item.unit)}</small></span>
         </label><span class="tag">${money(item.estimated)}</span></article>`).join("") || "<p>El stock cubre el menú de la semana.</p>"}</div>
+      ${data.items.length ? '<div class="shop-actions"><button class="primary" id="buy-checked" type="button">Pasar al ticket</button></div>' : ""}
     </section><aside class="panel stack">
       <h2>Presupuesto de compra</h2>
       <p>Estimado con precios conocidos <strong>${money(data.estimated)}</strong></p>
@@ -275,6 +315,13 @@ function showShopping(data) {
       <p class="muted">Marcá lo comprado y completá cantidades y precios del ticket para ingresarlo al stock. El fraccionado y el freezer quedan para el domingo.</p>
     </aside></div>`;
   const buy = screen.querySelector("#buy-checked");
+  const count = screen.querySelector("#checked-count");
+  if (!buy) return;
+  const updateSelection = () => {
+    count.textContent = `${checkedItems.size} de ${data.items.length} marcados`;
+    buy.disabled = checkedItems.size === 0;
+  };
+  updateSelection();
   for (const box of screen.querySelectorAll("[data-shop]")) {
     box.onchange = () => busy(box, async () => {
       try {
@@ -285,7 +332,7 @@ function showShopping(data) {
       }
       if (box.checked) checkedItems.add(box.dataset.shop);
       else checkedItems.delete(box.dataset.shop);
-      buy.disabled = checkedItems.size === 0;
+      updateSelection();
     });
   }
   buy.onclick = () => {
@@ -377,15 +424,17 @@ function showSunday() {
     sundayState = readSunday(key);
   }
   const state = sundayState;
-  screen.innerHTML = hero("Domingo secuencial", "Tanda de unos 45 minutos. Usá el anafe y el horno por turnos.") + `
+  screen.innerHTML = hero("Tanda del domingo", "Unos 45 minutos") + `
+    <ol class="stage-track" aria-label="Etapas de la tanda">${blocks.map((block, index) =>
+      `<li ${index === state.block ? 'aria-current="step"' : ""}>${index < state.block ? "✓ " : ""}${block.name}</li>`).join("")}</ol>
     <div class="stack">${blocks.map((block, index) => {
       const current = index === state.block;
-      const complete = index < state.block;
+      if (!current) return "";
       const stepKeys = block.steps.map((_, stepIndex) => `${index}-${stepIndex}`);
       const completeKeys = block.confirm ? [...stepKeys, `off-${index}`] : stepKeys;
       return `<section class="panel">
-        <div class="panel-head"><h2>${index + 1}. ${block.name}</h2><span class="tag">${complete ? "Completado" : current ? "En curso" : "Pendiente"}</span></div>
-        ${current ? `<p><strong>${block.status}</strong></p>
+        <div class="panel-head"><h2>${block.name}</h2><span class="muted">Etapa ${index + 1} de ${blocks.length}</span></div>
+        <p class="equipment-status">${block.status}</p>
           <div class="steps">${block.steps.map((step, stepIndex) => `<label class="check"><input type="checkbox" data-step="${stepKeys[stepIndex]}" ${state.ticks[stepKeys[stepIndex]] ? "checked" : ""}><span>${step}</span></label>`).join("")}</div>
           ${block.timers.map((timer) => `<div class="timer">
             <div class="controls push"><strong>${timer.label}</strong><output data-clock="${timer.id}"></output></div>
@@ -396,7 +445,6 @@ function showSunday() {
             </div></div>`).join("")}
           ${block.confirm ? `<label class="check"><input type="checkbox" data-step="off-${index}" ${state.ticks[`off-${index}`] ? "checked" : ""}> ${block.confirm}</label>` : ""}
           <button type="button" class="primary" id="next-block" ${completeKeys.every((item) => state.ticks[item]) ? "" : "disabled"}>${block.next}</button>
-        ` : ""}
       </section>`;
     }).join("")}
     ${state.block === blocks.length ? '<p class="panel" role="status">Tanda terminada. Los cinco tuppers están listos.</p>' : ""}
@@ -434,7 +482,7 @@ function showSunday() {
     state.block += 1;
     saveSunday();
     showSunday();
-    screen.querySelector(".panel:has(#next-block)")?.scrollIntoView({block: "start"});
+    screen.querySelector(".stage-track").scrollIntoView({block: "start"});
   };
   updateCountdowns();
 }

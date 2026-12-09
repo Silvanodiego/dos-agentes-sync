@@ -8,5 +8,6 @@
 - Se verificaron la redirección HTTPS, la autenticación y la continuidad de los sitios y contenedores existentes.
 - Acceso HTTPS verificado con la contraseña actual. La anterior devuelve HTTP 401.
 - Edge verificó el service worker y la instalación PWA con autenticación en producción.
+- Rediseño móvil publicado. Se verificaron los recorridos a 360 px, el acceso HTTPS y la PWA en producción a 390 px, y la continuidad del volumen SQLite y los otros contenedores.
 - Para revisar el servicio, ejecutar en el VPS: cd /opt/piloto-comidas && docker compose -p piloto-comidas ps.
 - Para usar la base compartida desde cualquier dispositivo, abrir la URL de producción.

@@ -1,7 +1,7 @@
 "use strict";
 
-const cacheName = "piloto-comidas-v1";
-const shell = ["/", "/manifest.json", "/static/style.css", "/static/app.js",
+const cacheName = "piloto-comidas-v2";
+const shell = ["/", "/manifest.json", "/static/style.css?v=2", "/static/app.js?v=2",
   "/static/icon-192.png", "/static/icon-512.png"];
 const assets = new Set(shell.slice(1));
 
@@ -23,10 +23,11 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
   const navigation = event.request.mode === "navigate" && url.pathname === "/";
-  if (!navigation && !assets.has(url.pathname)) return;
+  const resource = url.pathname + url.search;
+  if (!navigation && !assets.has(resource)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
-    const key = navigation ? "/" : url.pathname;
+    const key = navigation ? "/" : resource;
     try {
       const response = await fetch(event.request);
       if (response.ok) await cache.put(key, response.clone());

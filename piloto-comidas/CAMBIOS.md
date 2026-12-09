@@ -8,3 +8,4 @@
 - FastAPI, SQLite con carga inicial idempotente, PWA instalable, Dockerfile y Compose.
 - Despliegue en el VPS con HTTPS, acceso privado y volumen persistente. Se migró la base local y se habilitó la carga autenticada del manifiesto PWA.
 - Se actualizó la contraseña de Piloto Comidas y se verificó el acceso por HTTPS.
+- Rediseño móvil con registro de comidas a un toque, búsqueda de inventario, totales de compra visibles y guía de la tanda por etapa.
