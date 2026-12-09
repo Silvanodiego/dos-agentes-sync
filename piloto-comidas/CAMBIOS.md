@@ -7,3 +7,4 @@
 - Lista del sábado con proyección de stock, checklist y transferencia a tickets. Guía del domingo con temporizadores y confirmación de apagado entre bloques.
 - FastAPI, SQLite con carga inicial idempotente, PWA instalable, Dockerfile y Compose.
 - Despliegue en el VPS con HTTPS, acceso privado y volumen persistente. Se migró la base local y se habilitó la carga autenticada del manifiesto PWA.
+- Se actualizó la contraseña de Piloto Comidas y se verificó el acceso por HTTPS.
